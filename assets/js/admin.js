@@ -35,8 +35,12 @@
 	};
 
 	/**
-	 * Reindexes a row's input/textarea name attributes to match its
+	 * Reindexes a row's field names, ids and label targets to match its
 	 * current position in the DOM.
+	 *
+	 * Every row added from the template starts with the same "__INDEX__"
+	 * ids, so without this each new label would point at the first new
+	 * field on the page instead of its own.
 	 *
 	 * @param {jQuery} $row   Row element.
 	 * @param {string} prefix Field name prefix, e.g. "wpfaq_faqs".
@@ -53,7 +57,21 @@
 				return;
 			}
 
-			$field.attr( 'name', prefix + '[' + index + '][' + match[ 1 ] + ']' );
+			var key = match[ 1 ];
+			var oldId = $field.attr( 'id' );
+			var newId = prefix + '_' + index + '_' + key;
+
+			$field.attr( 'name', prefix + '[' + index + '][' + key + ']' );
+
+			if ( ! oldId || oldId === newId ) {
+				return;
+			}
+
+			$row.find( 'label' ).filter( function () {
+				return $( this ).attr( 'for' ) === oldId;
+			} ).attr( 'for', newId );
+
+			$field.attr( 'id', newId );
 		} );
 	}
 
