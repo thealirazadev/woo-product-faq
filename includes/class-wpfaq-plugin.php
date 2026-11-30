@@ -43,6 +43,13 @@ final class WPFAQ_Plugin {
 	private $tabs;
 
 	/**
+	 * Structured data component.
+	 *
+	 * @var WPFAQ_Schema
+	 */
+	private $schema;
+
+	/**
 	 * Whether component hooks have been registered.
 	 *
 	 * @var bool
@@ -69,6 +76,7 @@ final class WPFAQ_Plugin {
 		$this->admin    = new WPFAQ_Admin();
 		$this->frontend = new WPFAQ_Frontend();
 		$this->tabs     = new WPFAQ_Tabs();
+		$this->schema   = new WPFAQ_Schema();
 	}
 
 	/**
@@ -84,6 +92,7 @@ final class WPFAQ_Plugin {
 		$this->admin->register_hooks();
 		$this->frontend->register_hooks();
 		$this->tabs->register_hooks();
+		$this->schema->register_hooks();
 		$this->hooks_registered = true;
 	}
 }
