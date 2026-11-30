@@ -108,6 +108,81 @@ function wpfaq_get_faqs( $product_id ) {
 }
 
 /**
+ * Registers the accordion stylesheet and script without enqueueing them.
+ *
+ * Safe to call more than once.
+ *
+ * @return void
+ */
+function wpfaq_register_frontend_assets() {
+	if ( ! wp_style_is( 'wpfaq-frontend', 'registered' ) ) {
+		wp_register_style(
+			'wpfaq-frontend',
+			WPFAQ_URL . 'assets/css/frontend.css',
+			array(),
+			WPFAQ_VERSION
+		);
+	}
+
+	if ( ! wp_script_is( 'wpfaq-frontend', 'registered' ) ) {
+		wp_register_script(
+			'wpfaq-frontend',
+			WPFAQ_URL . 'assets/js/frontend.js',
+			array(),
+			WPFAQ_VERSION,
+			true
+		);
+	}
+}
+
+/**
+ * Enqueues the accordion stylesheet and script.
+ *
+ * Called from wp_enqueue_scripts for a product page that has FAQs, so the stylesheet lands in
+ * the head, and again whenever an accordion is rendered, so pages that render a product outside
+ * its own page (the [product_page] shortcode, a Single Product block, a quick view) still get the
+ * assets. When the second call comes after the head was printed, WordPress prints the stylesheet
+ * and script in the footer. Enqueueing an already enqueued handle is a no-op.
+ *
+ * @return void
+ */
+function wpfaq_enqueue_frontend_assets() {
+	wpfaq_register_frontend_assets();
+	wp_enqueue_style( 'wpfaq-frontend' );
+	wp_enqueue_script( 'wpfaq-frontend' );
+}
+
+/**
+ * Renders the FAQ accordion for a product and makes sure its assets are loaded.
+ *
+ * Renders nothing when the product has no displayable FAQs.
+ *
+ * @param int  $product_id Product post ID.
+ * @param bool $show_title Whether to print the "FAQ" heading above the items.
+ * @return bool Whether an accordion was rendered.
+ */
+function wpfaq_render_faq_accordion( $product_id, $show_title ) {
+	$wpfaq_faqs = wpfaq_get_faqs( $product_id );
+
+	if ( empty( $wpfaq_faqs ) ) {
+		return false;
+	}
+
+	wpfaq_enqueue_frontend_assets();
+
+	wpfaq_get_template(
+		'faq-accordion.php',
+		array(
+			'faqs'       => $wpfaq_faqs,
+			'show_title' => (bool) $show_title,
+			'product_id' => absint( $product_id ),
+		)
+	);
+
+	return true;
+}
+
+/**
  * Reads the saved display location for a product.
  *
  * @param int $product_id Product post ID.
