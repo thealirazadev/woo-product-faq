@@ -9,6 +9,7 @@ A WooCommerce plugin that lets store owners attach FAQ (question/answer) pairs t
 - Accessible frontend accordion (aria-expanded, aria-controls, roles, full keyboard support, visible focus).
 - Per-product display location: render inside a dedicated FAQ product tab or after the single product summary.
 - Extra custom product tabs (title + WYSIWYG content) rendered through WooCommerce's product tabs.
+- schema.org `FAQPage` JSON-LD on single product pages that have FAQs, so search engines can read the questions and answers. Return an empty array from the `wpfaq_faq_page_schema` filter to turn it off, for example when an SEO plugin already prints one.
 - Escaped output, sanitized input, server-side validation, and nonce + capability protected saves.
 - Translation-ready via a text domain and a bundled `.pot` file.
 - Clean uninstall that removes plugin post meta.
