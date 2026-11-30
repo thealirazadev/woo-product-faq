@@ -92,10 +92,13 @@ final class WPFAQ_Admin {
 			return $tabs;
 		}
 
+		// No show_if_* class: WooCommerce's product editor script hides any tab that carries
+		// show_if_ classes for other types, so listing types here would hide the FAQ editor for
+		// grouped, external and extension product types even though their FAQs still render.
 		$tabs['wpfaq'] = array(
 			'label'    => __( 'FAQ', 'woo-product-faq' ),
 			'target'   => 'wpfaq_product_data',
-			'class'    => array( 'show_if_simple', 'show_if_variable' ),
+			'class'    => array(),
 			'priority' => 80,
 		);
 
