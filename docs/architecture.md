@@ -118,6 +118,7 @@ Meta key reference (all underscore-prefixed so they stay out of the default cust
 ## External dependencies and required env vars
 
 - Runtime dependency: WooCommerce must be active (activation is refused with a `wp_die()` message otherwise, and a runtime check at bootstrap shows an admin notice and skips loading if it later goes away).
+- WooCommerce feature compatibility: on `before_woocommerce_init` the plugin declares itself compatible with High-Performance Order Storage (`custom_order_tables`) and the cart and checkout blocks (`cart_checkout_blocks`), since it never reads or writes orders, carts or checkout data. WooCommerce treats a plugin that declares nothing as incompatible with HPOS. It declares itself incompatible with the block-based product editor (`product_block_editor`), because the FAQ editor lives in the classic product data metabox. The stances are listed in `wpfaq_get_woocommerce_feature_compatibility()`.
 - Bundled-with-WordPress dependency: jQuery and jQuery UI Sortable (admin only).
 - Dev dependencies (Composer): `squizlabs/php_codesniffer`, `wp-coding-standards/wpcs`, `phpcompatibility/phpcompatibility-wp`, `phpunit/phpunit`, and the WordPress test-suite scaffolding.
 - Environment variables: none. This plugin has no `.env` and reads no secrets. All configuration is per-product post meta set through the WooCommerce product editor.
