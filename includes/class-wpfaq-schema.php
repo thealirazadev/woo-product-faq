@@ -94,7 +94,10 @@ final class WPFAQ_Schema {
 		$wpfaq_questions = array();
 
 		foreach ( wpfaq_get_faqs( $product_id ) as $wpfaq_faq ) {
-			$wpfaq_name   = trim( wp_strip_all_tags( $wpfaq_faq['question'] ) );
+			// Saved questions are HTML text (sanitize_text_field() turns a stray < into &lt;),
+			// but JSON-LD has no entities, so decode them back to the characters they stand for.
+			// encode() hex-escapes <, > and & again, so this cannot break out of the script element.
+			$wpfaq_name   = trim( html_entity_decode( wp_strip_all_tags( $wpfaq_faq['question'] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 			$wpfaq_answer = trim( wp_kses( wpfaq_sanitize_rich_text( wpautop( $wpfaq_faq['answer'] ) ), self::allowed_answer_html() ) );
 
 			if ( '' === $wpfaq_name || '' === trim( wp_strip_all_tags( $wpfaq_answer ) ) ) {

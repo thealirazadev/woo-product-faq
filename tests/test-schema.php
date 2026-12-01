@@ -234,7 +234,9 @@ class WPFAQ_Schema_Test extends WC_Unit_Test_Case {
 		$data = $this->decode_printed_json( $html );
 
 		$this->assertSame( 'FAQPage', $data['@type'] );
-		$this->assertSame( wp_strip_all_tags( $hostile ), $data['mainEntity'][0]['name'] );
+		// Saving runs sanitize_text_field(), which drops the script element and stores the
+		// unclosed comment as entities; the JSON carries that text decoded, never as markup.
+		$this->assertSame( 'Fine<!-- & \'quotes\' "double"', $data['mainEntity'][0]['name'] );
 		$this->assertSame( '<p>Answer &amp; more</p>', $data['mainEntity'][0]['acceptedAnswer']['text'] );
 	}
 
