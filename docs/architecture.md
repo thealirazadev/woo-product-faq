@@ -54,6 +54,8 @@ woo-product-faq/
     class-wpfaq-tabs.php           woocommerce_product_tabs filter (FAQ tab + custom tabs)
     wpfaq-functions.php            Data helpers (wpfaq_get_faqs, wpfaq_get_display_location,
                                    wpfaq_get_custom_tabs) + wpfaq_get_template() loader
+    wpfaq-meta.php                 register_post_meta() for the three keys: sanitizers, auth callback,
+                                   REST schema
 
   templates/
     faq-accordion.php              Accordion markup (headings, buttons, panels, ARIA)
@@ -107,6 +109,8 @@ Meta key reference (all underscore-prefixed so they stay out of the default cust
 | `_wpfaq_faqs` | array | list of `['question' => string, 'answer' => string]` |
 | `_wpfaq_display_location` | string | `tab` (default) or `after_summary` |
 | `_wpfaq_custom_tabs` | array | list of `['title' => string, 'content' => string]` |
+
+All three keys are registered with `register_post_meta()` on `init` (`includes/wpfaq-meta.php`), so their sanitizers run on every write, not only on an editor save: WooCommerce's REST API and CSV importer, the core REST API (`/wp/v2/product/<id>`, where the keys are exposed with a JSON schema), XML-RPC, and direct `update_post_meta()` / `add_post_meta()` calls. The `auth_callback` lets only users who can `edit_post` the product write them through the REST API and XML-RPC.
 
 ## Where state lives
 

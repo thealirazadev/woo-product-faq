@@ -33,6 +33,14 @@ if ( ! is_readable( $wpfaq_functions_file ) ) {
 
 require_once $wpfaq_functions_file;
 
+$wpfaq_meta_file = WPFAQ_PATH . 'includes/wpfaq-meta.php';
+
+if ( ! is_readable( $wpfaq_meta_file ) ) {
+	return;
+}
+
+require_once $wpfaq_meta_file;
+
 /**
  * Checks whether WooCommerce is available.
  *
@@ -215,3 +223,4 @@ add_action( 'before_woocommerce_init', 'wpfaq_declare_woocommerce_feature_compat
 add_action( 'plugins_loaded', 'wpfaq_check_woocommerce', 1 );
 add_action( 'plugins_loaded', 'wpfaq_boot_plugin', 20 );
 add_action( 'init', 'wpfaq_load_textdomain' );
+add_action( 'init', 'wpfaq_register_meta' );

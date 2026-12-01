@@ -31,6 +31,22 @@ class WPFAQ_Get_Faqs_Test extends WC_Unit_Test_Case {
 	}
 
 	/**
+	 * Stores a meta value without running the plugin's sanitizer.
+	 *
+	 * Writes through update_post_meta() are sanitized, so malformed values can only exist when
+	 * they were stored before the meta keys were registered or written straight to the database.
+	 * The readers must still cope with those, which is what these tests cover.
+	 *
+	 * @param string $meta_key Meta key.
+	 * @param mixed  $value    Value to store as-is.
+	 * @return void
+	 */
+	private function store_raw_meta( $meta_key, $value ) {
+		remove_all_filters( "sanitize_post_meta_{$meta_key}_for_product" );
+		update_post_meta( $this->product_id, $meta_key, $value );
+	}
+
+	/**
 	 * A product with no saved meta returns an empty array.
 	 *
 	 * @return void
@@ -67,7 +83,7 @@ class WPFAQ_Get_Faqs_Test extends WC_Unit_Test_Case {
 	 * @return void
 	 */
 	public function test_returns_empty_array_when_meta_is_malformed() {
-		update_post_meta( $this->product_id, '_wpfaq_faqs', 'not-an-array' );
+		$this->store_raw_meta( '_wpfaq_faqs', 'not-an-array' );
 
 		$this->assertSame( array(), wpfaq_get_faqs( $this->product_id ) );
 	}
@@ -78,8 +94,7 @@ class WPFAQ_Get_Faqs_Test extends WC_Unit_Test_Case {
 	 * @return void
 	 */
 	public function test_drops_rows_missing_expected_keys() {
-		update_post_meta(
-			$this->product_id,
+		$this->store_raw_meta(
 			'_wpfaq_faqs',
 			array(
 				array( 'question' => 'Only a question?' ),
@@ -173,7 +188,7 @@ class WPFAQ_Get_Faqs_Test extends WC_Unit_Test_Case {
 	 * @return void
 	 */
 	public function test_display_location_falls_back_to_tab_for_invalid_value() {
-		update_post_meta( $this->product_id, '_wpfaq_display_location', 'not-a-real-location' );
+		$this->store_raw_meta( '_wpfaq_display_location', 'not-a-real-location' );
 
 		$this->assertSame( 'tab', wpfaq_get_display_location( $this->product_id ) );
 	}
@@ -224,8 +239,7 @@ class WPFAQ_Get_Faqs_Test extends WC_Unit_Test_Case {
 	 * @return void
 	 */
 	public function test_get_custom_tabs_drops_rows_missing_expected_keys() {
-		update_post_meta(
-			$this->product_id,
+		$this->store_raw_meta(
 			'_wpfaq_custom_tabs',
 			array(
 				array( 'title' => 'Only a title' ),
@@ -253,7 +267,7 @@ class WPFAQ_Get_Faqs_Test extends WC_Unit_Test_Case {
 	 * @return void
 	 */
 	public function test_get_custom_tabs_returns_empty_array_when_meta_is_malformed() {
-		update_post_meta( $this->product_id, '_wpfaq_custom_tabs', 'not-an-array' );
+		$this->store_raw_meta( '_wpfaq_custom_tabs', 'not-an-array' );
 
 		$this->assertSame( array(), wpfaq_get_custom_tabs( $this->product_id ) );
 	}
