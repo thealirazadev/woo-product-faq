@@ -19,7 +19,7 @@ final class WPFAQ_Admin {
 	 *
 	 * @var int
 	 */
-	const MAX_ROWS = 50;
+	const MAX_ROWS = WPFAQ_MAX_ROWS;
 
 	/**
 	 * Whether hooks have been registered.
@@ -320,72 +320,22 @@ final class WPFAQ_Admin {
 	}
 
 	/**
-	 * Sanitizes raw FAQ rows: drops blank rows, sanitizes fields, reindexes,
-	 * and caps the row count to prevent abuse.
+	 * Sanitizes raw FAQ rows with the same rules as every other write of the meta key.
 	 *
 	 * @param array $wpfaq_raw_rows Raw, unslashed row data keyed by submitted index.
 	 * @return array List of ['question' => string, 'answer' => string].
 	 */
 	private function sanitize_faq_rows( $wpfaq_raw_rows ) {
-		$wpfaq_sanitized = array();
-
-		foreach ( $wpfaq_raw_rows as $wpfaq_raw_row ) {
-			if ( count( $wpfaq_sanitized ) >= self::MAX_ROWS ) {
-				break;
-			}
-
-			if ( ! is_array( $wpfaq_raw_row ) ) {
-				continue;
-			}
-
-			$wpfaq_question = isset( $wpfaq_raw_row['question'] ) ? sanitize_text_field( $wpfaq_raw_row['question'] ) : '';
-			$wpfaq_answer   = isset( $wpfaq_raw_row['answer'] ) ? wpfaq_sanitize_rich_text( $wpfaq_raw_row['answer'] ) : '';
-
-			if ( '' === trim( $wpfaq_question ) && '' === trim( wp_strip_all_tags( $wpfaq_answer ) ) ) {
-				continue;
-			}
-
-			$wpfaq_sanitized[] = array(
-				'question' => $wpfaq_question,
-				'answer'   => $wpfaq_answer,
-			);
-		}
-
-		return array_values( $wpfaq_sanitized );
+		return wpfaq_sanitize_faqs( $wpfaq_raw_rows );
 	}
 
 	/**
-	 * Sanitizes raw custom-tab rows: drops rows with an empty title or empty
-	 * content, sanitizes fields, reindexes, and caps the row count.
+	 * Sanitizes raw custom-tab rows with the same rules as every other write of the meta key.
 	 *
 	 * @param array $wpfaq_raw_tabs Raw, unslashed row data keyed by submitted index.
 	 * @return array List of ['title' => string, 'content' => string].
 	 */
 	private function sanitize_custom_tabs( $wpfaq_raw_tabs ) {
-		$wpfaq_sanitized = array();
-
-		foreach ( $wpfaq_raw_tabs as $wpfaq_raw_tab ) {
-			if ( count( $wpfaq_sanitized ) >= self::MAX_ROWS ) {
-				break;
-			}
-
-			if ( ! is_array( $wpfaq_raw_tab ) ) {
-				continue;
-			}
-
-			$wpfaq_title   = isset( $wpfaq_raw_tab['title'] ) ? sanitize_text_field( $wpfaq_raw_tab['title'] ) : '';
-			$wpfaq_content = isset( $wpfaq_raw_tab['content'] ) ? wpfaq_sanitize_rich_text( $wpfaq_raw_tab['content'] ) : '';
-
-			if ( '' === trim( $wpfaq_title ) || '' === trim( wp_strip_all_tags( $wpfaq_content ) ) ) {
-				continue;
-			}
-
-			$wpfaq_sanitized[] = array(
-				'title'   => $wpfaq_title,
-				'content' => $wpfaq_content,
-			);
-		}
-
-		return array_values( $wpfaq_sanitized );
+		return wpfaq_sanitize_custom_tabs( $wpfaq_raw_tabs );
 	}
 }
