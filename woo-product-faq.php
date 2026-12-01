@@ -182,6 +182,7 @@ function wpfaq_boot_plugin() {
 		WPFAQ_PATH . 'includes/class-wpfaq-admin.php',
 		WPFAQ_PATH . 'includes/class-wpfaq-frontend.php',
 		WPFAQ_PATH . 'includes/class-wpfaq-tabs.php',
+		WPFAQ_PATH . 'includes/class-wpfaq-schema.php',
 		WPFAQ_PATH . 'includes/class-wpfaq-plugin.php',
 	);
 
@@ -194,7 +195,7 @@ function wpfaq_boot_plugin() {
 		require_once $wpfaq_class_file;
 	}
 
-	if ( ! class_exists( 'WPFAQ_Plugin' ) || ! class_exists( 'WPFAQ_Admin' ) || ! class_exists( 'WPFAQ_Frontend' ) || ! class_exists( 'WPFAQ_Tabs' ) ) {
+	if ( ! class_exists( 'WPFAQ_Plugin' ) || ! class_exists( 'WPFAQ_Admin' ) || ! class_exists( 'WPFAQ_Frontend' ) || ! class_exists( 'WPFAQ_Tabs' ) || ! class_exists( 'WPFAQ_Schema' ) ) {
 		wpfaq_log( 'A required plugin class could not be loaded.' );
 		return;
 	}
