@@ -57,7 +57,7 @@ This plugin has two UI surfaces: the frontend FAQ accordion on the single produc
 - Add: clicking "Add FAQ" (or "Add custom tab") clones the hidden row template (`templates/admin-faq-row.php` / `admin-custom-tab-row.php`), appends it, reindexes field `name` attributes, and moves focus to the new row's first input.
 - Remove: each row has a "Remove" control; clicking it removes that row from the DOM and reindexes the remaining rows. Removing the last row leaves an empty-state hint ("No FAQs yet. Add your first question.").
 - Reorder: rows are reorderable via jQuery UI Sortable using an explicit drag handle (not the whole row, so text can be selected). On drop, field indices are recomputed so array order matches visual order. The drag handle shows a `move` cursor and a grip Dashicon.
-- Reindexing rule: field names follow `wpfaq_faqs[<i>][question]` / `wpfaq_faqs[<i>][answer]` and `wpfaq_custom_tabs[<i>][title]` / `wpfaq_custom_tabs[<i>][content]`; `<i>` is always recomputed from DOM position before submit so gaps from removals never persist.
+- Reindexing rule: field names follow `wpfaq_faqs[<i>][question]` / `wpfaq_faqs[<i>][answer]` and `wpfaq_custom_tabs[<i>][title]` / `wpfaq_custom_tabs[<i>][content]`; `<i>` is always recomputed from DOM position before submit so gaps from removals never persist. Each field's `id` (`wpfaq_faqs_<i>_question` and so on) and its label's `for` are rewritten with the same index, so rows added from the template never share an id and every label stays tied to its own field.
 
 ### Visual states (admin)
 
