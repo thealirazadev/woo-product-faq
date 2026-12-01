@@ -294,8 +294,10 @@ final class WPFAQ_Admin {
 			$wpfaq_raw_rows = wp_unslash( $_POST['wpfaq_faqs'] );
 		}
 
+		// update_post_meta() expects slashed input and unslashes it again before storing, so the
+		// already unslashed rows are slashed here; otherwise every backslash the merchant typed is lost.
 		$wpfaq_sanitized_rows = $this->sanitize_faq_rows( $wpfaq_raw_rows );
-		$wpfaq_updated        = update_post_meta( $post_id, '_wpfaq_faqs', $wpfaq_sanitized_rows );
+		$wpfaq_updated        = update_post_meta( $post_id, '_wpfaq_faqs', wp_slash( $wpfaq_sanitized_rows ) );
 
 		if ( false === $wpfaq_updated && get_post_meta( $post_id, '_wpfaq_faqs', true ) !== $wpfaq_sanitized_rows ) {
 			wpfaq_log( 'FAQ rows failed to save.', array( 'post_id' => $post_id ) );
@@ -315,7 +317,7 @@ final class WPFAQ_Admin {
 		}
 
 		$wpfaq_sanitized_tabs = $this->sanitize_custom_tabs( $wpfaq_raw_tabs );
-		$wpfaq_tabs_updated   = update_post_meta( $post_id, '_wpfaq_custom_tabs', $wpfaq_sanitized_tabs );
+		$wpfaq_tabs_updated   = update_post_meta( $post_id, '_wpfaq_custom_tabs', wp_slash( $wpfaq_sanitized_tabs ) );
 
 		if ( false === $wpfaq_tabs_updated && get_post_meta( $post_id, '_wpfaq_custom_tabs', true ) !== $wpfaq_sanitized_tabs ) {
 			wpfaq_log( 'Custom tabs failed to save.', array( 'post_id' => $post_id ) );
