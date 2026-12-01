@@ -8,7 +8,7 @@ A WooCommerce plugin that lets store owners attach FAQ (question/answer) pairs t
 - Add, remove, and drag-to-reorder FAQ rows in the admin without a page reload.
 - Accessible frontend accordion (aria-expanded, aria-controls, roles, full keyboard support, visible focus).
 - Per-product display location: render inside a dedicated FAQ product tab or after the single product summary.
-- Extra custom product tabs (title + WYSIWYG content) rendered through WooCommerce's product tabs.
+- Extra custom product tabs rendered through WooCommerce's product tabs: a title plus content entered in a plain textarea (not a visual editor) that accepts basic HTML such as links, lists and emphasis, filtered to the HTML allowed in posts when saved; blank lines become paragraphs.
 - Escaped output, sanitized input, server-side validation, and nonce + capability protected saves.
 - Translation-ready via a text domain and a bundled `.pot` file.
 - Clean uninstall that removes plugin post meta.
