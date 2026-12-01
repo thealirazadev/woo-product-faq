@@ -390,4 +390,76 @@ class WPFAQ_Save_Faqs_Test extends WC_Unit_Test_Case {
 			$saved
 		);
 	}
+
+	/**
+	 * Backslashes typed by the merchant survive the save.
+	 *
+	 * WordPress adds slashes to $_POST and update_post_meta() strips one level of them,
+	 * so the request is slashed here the way a real form submission would be.
+	 *
+	 * @return void
+	 */
+	public function test_backslashes_in_faqs_and_tabs_survive_save() {
+		$this->set_valid_nonce();
+		$_POST['wpfaq_faqs']        = wp_slash(
+			array(
+				array(
+					'question' => 'Where is the driver in C:\\Program Files\\Acme?',
+					'answer'   => 'Match <code>\\d+</code> and say "5\\" wide".',
+				),
+			)
+		);
+		$_POST['wpfaq_custom_tabs'] = wp_slash(
+			array(
+				array(
+					'title'   => 'Paths \\ more',
+					'content' => '<p>Use \\n for a new line.</p>',
+				),
+			)
+		);
+
+		$this->admin->save( $this->product_id );
+
+		$this->assertSame(
+			array(
+				array(
+					'question' => 'Where is the driver in C:\\Program Files\\Acme?',
+					'answer'   => 'Match <code>\\d+</code> and say "5\\" wide".',
+				),
+			),
+			get_post_meta( $this->product_id, '_wpfaq_faqs', true )
+		);
+		$this->assertSame(
+			array(
+				array(
+					'title'   => 'Paths \\ more',
+					'content' => '<p>Use \\n for a new line.</p>',
+				),
+			),
+			get_post_meta( $this->product_id, '_wpfaq_custom_tabs', true )
+		);
+	}
+
+	/**
+	 * Saving the stored rows again leaves them unchanged.
+	 *
+	 * @return void
+	 */
+	public function test_resaving_backslashes_is_stable() {
+		$rows = array(
+			array(
+				'question' => 'Is \\ kept?',
+				'answer'   => 'Yes \\ it is.',
+			),
+		);
+
+		$this->set_valid_nonce();
+		$_POST['wpfaq_faqs'] = wp_slash( $rows );
+		$this->admin->save( $this->product_id );
+
+		$_POST['wpfaq_faqs'] = wp_slash( get_post_meta( $this->product_id, '_wpfaq_faqs', true ) );
+		$this->admin->save( $this->product_id );
+
+		$this->assertSame( $rows, get_post_meta( $this->product_id, '_wpfaq_faqs', true ) );
+	}
 }

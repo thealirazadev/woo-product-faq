@@ -6,7 +6,7 @@ This is a self-contained WordPress plugin. There is no separate backend service 
 
 1. Bootstrap (`woo-product-faq.php`): defines constants, checks that WooCommerce is active, loads the text domain, requires the `includes/` files, and instantiates the orchestrator `WPFAQ_Plugin` on `plugins_loaded`.
 2. Admin (product edit screen): `WPFAQ_Admin` adds a "FAQ" tab and panel to the WooCommerce product data metabox, renders the repeatable FAQ rows, the display-location select, and the repeatable custom-tabs rows, enqueues `assets/js/admin.js` (the rows are built from WooCommerce's `woocommerce_wp_*` field helpers and core Dashicons, so the plugin ships no admin stylesheet), and handles saving on `woocommerce_process_product_meta` with a nonce check, capability check, and sanitization.
-3. Frontend (single product page): `WPFAQ_Frontend` enqueues `assets/js/frontend.js` + `assets/css/frontend.css` only on product pages, and renders the accordion. `WPFAQ_Tabs` filters `woocommerce_product_tabs` to add the FAQ tab (when display location is "Product tab") and any custom tabs. When display location is "After product summary", `WPFAQ_Frontend` renders the accordion on `woocommerce_after_single_product_summary`.
+3. Frontend (single product page): `WPFAQ_Frontend` registers `assets/js/frontend.js` + `assets/css/frontend.css` and enqueues them on product pages that have FAQs; `wpfaq_render_faq_accordion()` renders the accordion for both locations and enqueues the assets at render time, so a product rendered outside its own page (the `[product_page]` shortcode, a Single Product block) works too. `WPFAQ_Tabs` filters `woocommerce_product_tabs` to add the FAQ tab (when display location is "Product tab") and any custom tabs. When display location is "After product summary", `WPFAQ_Frontend` renders the accordion on `woocommerce_after_single_product_summary`.
 
 Admin write flow:
 
@@ -50,10 +50,12 @@ woo-product-faq/
   includes/
     class-wpfaq-plugin.php         Singleton orchestrator; instantiates Admin, Frontend, Tabs; hooks init
     class-wpfaq-admin.php          Product data tab/panel registration, render, sanitize + save
-    class-wpfaq-frontend.php       Asset enqueue on product pages; after-summary render
+    class-wpfaq-frontend.php       Asset registration/enqueue for product pages with FAQs; after-summary render
     class-wpfaq-tabs.php           woocommerce_product_tabs filter (FAQ tab + custom tabs)
     wpfaq-functions.php            Data helpers (wpfaq_get_faqs, wpfaq_get_display_location,
                                    wpfaq_get_custom_tabs) + wpfaq_get_template() loader
+    wpfaq-meta.php                 register_post_meta() for the three keys: sanitizers, auth callback,
+                                   REST schema
 
   templates/
     faq-accordion.php              Accordion markup (headings, buttons, panels, ARIA)
@@ -108,6 +110,8 @@ Meta key reference (all underscore-prefixed so they stay out of the default cust
 | `_wpfaq_display_location` | string | `tab` (default) or `after_summary` |
 | `_wpfaq_custom_tabs` | array | list of `['title' => string, 'content' => string]` |
 
+All three keys are registered with `register_post_meta()` on `init` (`includes/wpfaq-meta.php`), so their sanitizers run on every write, not only on an editor save: WooCommerce's REST API and CSV importer, the core REST API (`/wp/v2/product/<id>`, where the keys are exposed with a JSON schema), XML-RPC, and direct `update_post_meta()` / `add_post_meta()` calls. The `auth_callback` lets only users who can `edit_post` the product write them through the REST API and XML-RPC.
+
 ## Where state lives
 
 - Persistent state: WordPress post meta on the product (the three keys above). This is the single source of truth.
@@ -118,6 +122,7 @@ Meta key reference (all underscore-prefixed so they stay out of the default cust
 ## External dependencies and required env vars
 
 - Runtime dependency: WooCommerce must be active (activation is refused with a `wp_die()` message otherwise, and a runtime check at bootstrap shows an admin notice and skips loading if it later goes away).
+- WooCommerce feature compatibility: on `before_woocommerce_init` the plugin declares itself compatible with High-Performance Order Storage (`custom_order_tables`) and the cart and checkout blocks (`cart_checkout_blocks`), since it never reads or writes orders, carts or checkout data. WooCommerce treats a plugin that declares nothing as incompatible with HPOS. It declares itself incompatible with the block-based product editor (`product_block_editor`), because the FAQ editor lives in the classic product data metabox. The stances are listed in `wpfaq_get_woocommerce_feature_compatibility()`.
 - Bundled-with-WordPress dependency: jQuery and jQuery UI Sortable (admin only).
 - Dev dependencies (Composer): `squizlabs/php_codesniffer`, `wp-coding-standards/wpcs`, `phpcompatibility/phpcompatibility-wp`, `phpunit/phpunit`, and the WordPress test-suite scaffolding.
 - Environment variables: none. This plugin has no `.env` and reads no secrets. All configuration is per-product post meta set through the WooCommerce product editor.

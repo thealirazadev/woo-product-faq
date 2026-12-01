@@ -37,41 +37,39 @@ final class WPFAQ_Frontend {
 	}
 
 	/**
-	 * Enqueues accordion assets on single product pages only.
+	 * Registers the accordion assets and enqueues them on a product page that has FAQs.
+	 *
+	 * Product pages without FAQs load nothing. Any other page that ends up rendering an
+	 * accordion enqueues the assets at render time instead.
 	 *
 	 * @return void
 	 */
 	public function enqueue_assets() {
+		wpfaq_register_frontend_assets();
+
 		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
 			return;
 		}
 
-		wp_enqueue_style(
-			'wpfaq-frontend',
-			WPFAQ_URL . 'assets/css/frontend.css',
-			array(),
-			WPFAQ_VERSION
-		);
+		$wpfaq_product_id = get_queried_object_id();
 
-		wp_enqueue_script(
-			'wpfaq-frontend',
-			WPFAQ_URL . 'assets/js/frontend.js',
-			array(),
-			WPFAQ_VERSION,
-			true
-		);
+		if ( ! $wpfaq_product_id || empty( wpfaq_get_faqs( $wpfaq_product_id ) ) ) {
+			return;
+		}
+
+		wpfaq_enqueue_frontend_assets();
 	}
 
 	/**
 	 * Renders the FAQ accordion after the product summary.
 	 *
+	 * WooCommerce fires this hook wherever it renders a full single product, which includes
+	 * the [product_page] shortcode and the Single Product block on ordinary pages, so the
+	 * current product comes from the loop rather than from is_product().
+	 *
 	 * @return void
 	 */
 	public function render_after_summary() {
-		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
-			return;
-		}
-
 		$wpfaq_product_id = get_the_ID();
 
 		if ( ! $wpfaq_product_id ) {
@@ -83,19 +81,6 @@ final class WPFAQ_Frontend {
 			return;
 		}
 
-		$wpfaq_faqs = wpfaq_get_faqs( $wpfaq_product_id );
-
-		if ( empty( $wpfaq_faqs ) ) {
-			return;
-		}
-
-		wpfaq_get_template(
-			'faq-accordion.php',
-			array(
-				'faqs'       => $wpfaq_faqs,
-				'show_title' => true,
-				'product_id' => $wpfaq_product_id,
-			)
-		);
+		wpfaq_render_faq_accordion( $wpfaq_product_id, true );
 	}
 }

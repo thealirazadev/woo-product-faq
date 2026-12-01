@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'WPFAQ_VERSION', '1.0.0' );
+define( 'WPFAQ_PLUGIN_FILE', __FILE__ );
 define( 'WPFAQ_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WPFAQ_URL', plugin_dir_url( __FILE__ ) );
 
@@ -31,6 +32,14 @@ if ( ! is_readable( $wpfaq_functions_file ) ) {
 }
 
 require_once $wpfaq_functions_file;
+
+$wpfaq_meta_file = WPFAQ_PATH . 'includes/wpfaq-meta.php';
+
+if ( ! is_readable( $wpfaq_meta_file ) ) {
+	return;
+}
+
+require_once $wpfaq_meta_file;
 
 /**
  * Checks whether WooCommerce is available.
@@ -97,6 +106,44 @@ function wpfaq_activate() {
 }
 
 /**
+ * Lists the WooCommerce features this plugin has a known stance on.
+ *
+ * The plugin only reads and writes product post meta, so it works with High-Performance Order
+ * Storage and with the block-based cart and checkout. WooCommerce treats any plugin that stays
+ * silent about HPOS as incompatible, which flags the plugin on the Plugins screen and keeps the
+ * merchant from switching HPOS on. The FAQ editor is a panel in the classic product data metabox
+ * and has no counterpart in the block-based product editor, so that feature is declared incompatible
+ * and WooCommerce keeps such stores on the classic editor instead of hiding the FAQ fields.
+ *
+ * @return array<string, bool> Feature id mapped to true (compatible) or false (incompatible).
+ */
+function wpfaq_get_woocommerce_feature_compatibility() {
+	return array(
+		'custom_order_tables'  => true,
+		'cart_checkout_blocks' => true,
+		'product_block_editor' => false,
+	);
+}
+
+/**
+ * Declares this plugin's stance on WooCommerce features.
+ *
+ * Runs on before_woocommerce_init, the only point at which WooCommerce accepts declarations.
+ * Feature ids that the running WooCommerce version does not know are ignored by WooCommerce itself.
+ *
+ * @return void
+ */
+function wpfaq_declare_woocommerce_feature_compatibility() {
+	if ( ! class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+		return;
+	}
+
+	foreach ( wpfaq_get_woocommerce_feature_compatibility() as $wpfaq_feature_id => $wpfaq_is_compatible ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( $wpfaq_feature_id, WPFAQ_PLUGIN_FILE, $wpfaq_is_compatible );
+	}
+}
+
+/**
  * Stops the plugin from booting when WooCommerce becomes unavailable.
  *
  * @return void
@@ -143,6 +190,7 @@ function wpfaq_boot_plugin() {
 		WPFAQ_PATH . 'includes/class-wpfaq-admin.php',
 		WPFAQ_PATH . 'includes/class-wpfaq-frontend.php',
 		WPFAQ_PATH . 'includes/class-wpfaq-tabs.php',
+		WPFAQ_PATH . 'includes/class-wpfaq-schema.php',
 		WPFAQ_PATH . 'includes/class-wpfaq-plugin.php',
 	);
 
@@ -155,7 +203,7 @@ function wpfaq_boot_plugin() {
 		require_once $wpfaq_class_file;
 	}
 
-	if ( ! class_exists( 'WPFAQ_Plugin' ) || ! class_exists( 'WPFAQ_Admin' ) || ! class_exists( 'WPFAQ_Frontend' ) || ! class_exists( 'WPFAQ_Tabs' ) ) {
+	if ( ! class_exists( 'WPFAQ_Plugin' ) || ! class_exists( 'WPFAQ_Admin' ) || ! class_exists( 'WPFAQ_Frontend' ) || ! class_exists( 'WPFAQ_Tabs' ) || ! class_exists( 'WPFAQ_Schema' ) ) {
 		wpfaq_log( 'A required plugin class could not be loaded.' );
 		return;
 	}
@@ -171,6 +219,8 @@ function wpfaq_boot_plugin() {
 }
 
 register_activation_hook( __FILE__, 'wpfaq_activate' );
+add_action( 'before_woocommerce_init', 'wpfaq_declare_woocommerce_feature_compatibility' );
 add_action( 'plugins_loaded', 'wpfaq_check_woocommerce', 1 );
 add_action( 'plugins_loaded', 'wpfaq_boot_plugin', 20 );
 add_action( 'init', 'wpfaq_load_textdomain' );
+add_action( 'init', 'wpfaq_register_meta' );
