@@ -38,7 +38,7 @@ All failure branches (unexpected hook arguments, unresolved products, rejected s
 
 ## 10. Uninstall removes every plugin meta key
 
-`uninstall.php` runs only when the plugin is deleted, not on deactivation, and calls `delete_post_meta_by_key()` once per key. That clears all products in three core calls without querying products or writing SQL. The plugin stores no options, so nothing else is left behind.
+`uninstall.php` runs only when the plugin is deleted, not on deactivation, and calls `delete_post_meta_by_key()` once per key. That clears all products in three core calls without querying products or writing SQL. On multisite WordPress runs the file once, in the context of the site the plugin is deleted from (the main site when deleted from Network Admin), but the plugin may have stored meta on any site, so `wpfaq_uninstall_network()` walks every site of every network with `get_sites()` in batches of 100 ids and runs the same three calls inside `switch_to_blog()`. The plugin stores no options, so nothing else is left behind.
 
 ## 11. Integration tests run against a real WooCommerce install
 

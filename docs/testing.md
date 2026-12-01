@@ -32,7 +32,7 @@ Checklist:
 - Add two custom tabs, reorder, save: both appear in that order. A tab with an empty title or empty content is dropped; allowed HTML renders and script tags are stripped.
 - Keyboard only: Tab reaches each trigger, Enter and Space toggle it, focus stays visible, and `aria-expanded` flips.
 - JavaScript disabled: all answers are visible and the markup is intact. Reduced motion on: no chevron animation.
-- Uninstall: the three `_wpfaq_*` meta keys are removed from products.
+- Uninstall: the three `_wpfaq_*` meta keys are removed from products. On a multisite network, deleting the plugin from Network Admin removes them from products on every site.
 
 Unhappy paths and edge cases:
 
@@ -50,6 +50,7 @@ Run all from the plugin root directory.
 - Install dev dependencies (first time): `composer install`
 - Run the full test suite: `composer run test`
 - Run a single test file: `vendor/bin/phpunit tests/test-save-faqs.php`
+- Run the suite as a multisite network (also runs the `ms-required` uninstall tests, which are skipped on a single site): `WP_MULTISITE=1 composer run test`
 - Lint against WordPress Coding Standards: `composer run lint`
 - Auto-fix fixable lint issues: `composer run lint:fix`
 - Regenerate translation template: `wp i18n make-pot . languages/woo-product-faq.pot`
