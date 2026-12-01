@@ -131,19 +131,6 @@ final class WPFAQ_Tabs {
 			return;
 		}
 
-		$wpfaq_faqs = wpfaq_get_faqs( $wpfaq_product_id );
-
-		if ( empty( $wpfaq_faqs ) ) {
-			return;
-		}
-
-		wpfaq_get_template(
-			'faq-accordion.php',
-			array(
-				'faqs'       => $wpfaq_faqs,
-				'show_title' => false,
-				'product_id' => $wpfaq_product_id,
-			)
-		);
+		wpfaq_render_faq_accordion( $wpfaq_product_id, false );
 	}
 }

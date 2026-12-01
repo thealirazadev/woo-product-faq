@@ -6,7 +6,7 @@ This is a self-contained WordPress plugin. There is no separate backend service 
 
 1. Bootstrap (`woo-product-faq.php`): defines constants, checks that WooCommerce is active, loads the text domain, requires the `includes/` files, and instantiates the orchestrator `WPFAQ_Plugin` on `plugins_loaded`.
 2. Admin (product edit screen): `WPFAQ_Admin` adds a "FAQ" tab and panel to the WooCommerce product data metabox, renders the repeatable FAQ rows, the display-location select, and the repeatable custom-tabs rows, enqueues `assets/js/admin.js` (the rows are built from WooCommerce's `woocommerce_wp_*` field helpers and core Dashicons, so the plugin ships no admin stylesheet), and handles saving on `woocommerce_process_product_meta` with a nonce check, capability check, and sanitization.
-3. Frontend (single product page): `WPFAQ_Frontend` enqueues `assets/js/frontend.js` + `assets/css/frontend.css` only on product pages, and renders the accordion. `WPFAQ_Tabs` filters `woocommerce_product_tabs` to add the FAQ tab (when display location is "Product tab") and any custom tabs. When display location is "After product summary", `WPFAQ_Frontend` renders the accordion on `woocommerce_after_single_product_summary`.
+3. Frontend (single product page): `WPFAQ_Frontend` registers `assets/js/frontend.js` + `assets/css/frontend.css` and enqueues them on product pages that have FAQs; `wpfaq_render_faq_accordion()` renders the accordion for both locations and enqueues the assets at render time, so a product rendered outside its own page (the `[product_page]` shortcode, a Single Product block) works too. `WPFAQ_Tabs` filters `woocommerce_product_tabs` to add the FAQ tab (when display location is "Product tab") and any custom tabs. When display location is "After product summary", `WPFAQ_Frontend` renders the accordion on `woocommerce_after_single_product_summary`.
 
 Admin write flow:
 
@@ -50,7 +50,7 @@ woo-product-faq/
   includes/
     class-wpfaq-plugin.php         Singleton orchestrator; instantiates Admin, Frontend, Tabs; hooks init
     class-wpfaq-admin.php          Product data tab/panel registration, render, sanitize + save
-    class-wpfaq-frontend.php       Asset enqueue on product pages; after-summary render
+    class-wpfaq-frontend.php       Asset registration/enqueue for product pages with FAQs; after-summary render
     class-wpfaq-tabs.php           woocommerce_product_tabs filter (FAQ tab + custom tabs)
     wpfaq-functions.php            Data helpers (wpfaq_get_faqs, wpfaq_get_display_location,
                                    wpfaq_get_custom_tabs) + wpfaq_get_template() loader
