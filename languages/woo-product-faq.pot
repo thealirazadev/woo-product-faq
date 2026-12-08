@@ -68,6 +68,18 @@ msgstr ""
 msgid "Add custom tab"
 msgstr ""
 
+#: includes/wpfaq-meta.php:41
+msgid "Product FAQs, in display order."
+msgstr ""
+
+#: includes/wpfaq-meta.php:67
+msgid "Extra product tabs, in display order."
+msgstr ""
+
+#: includes/wpfaq-meta.php:93
+msgid "Where the FAQ accordion is shown on the product page."
+msgstr ""
+
 #: templates/admin-custom-tab-row.php:30
 msgid "Tab title"
 msgstr ""
