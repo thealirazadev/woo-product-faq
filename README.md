@@ -18,8 +18,8 @@ A WooCommerce plugin that lets store owners attach FAQ (question/answer) pairs t
 
 - PHP 7.4+ (WordPress plugin, procedural bootstrap + small OOP orchestrator classes).
 - WordPress 6.0+ and WooCommerce 7.0+ (hooks: `woocommerce_product_data_tabs`, `woocommerce_product_data_panels`, `woocommerce_process_product_meta`, `woocommerce_product_tabs`, `woocommerce_after_single_product_summary`).
-- Vanilla JavaScript (no framework) and plain CSS for the frontend accordion and admin repeater.
-- jQuery UI Sortable (bundled with WordPress) for admin row reordering only.
+- Vanilla JavaScript (no framework) and plain CSS for the frontend accordion.
+- jQuery and jQuery UI Sortable (both bundled with WordPress) for the admin repeater: adding, removing and reordering rows.
 - WordPress post meta for storage (no custom tables).
 - Dev tooling: Composer, PHP_CodeSniffer with WordPress Coding Standards, PHPUnit with the WordPress test suite.
 
