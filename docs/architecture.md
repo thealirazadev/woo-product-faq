@@ -6,7 +6,7 @@ This is a self-contained WordPress plugin. There is no separate backend service 
 
 1. Bootstrap (`woo-product-faq.php`): defines constants, checks that WooCommerce is active, loads the text domain, requires the `includes/` files, and instantiates the orchestrator `WPFAQ_Plugin` on `plugins_loaded`.
 2. Admin (product edit screen): `WPFAQ_Admin` adds a "FAQ" tab and panel to the WooCommerce product data metabox, renders the repeatable FAQ rows, the display-location select, and the repeatable custom-tabs rows, enqueues `assets/js/admin.js` (the rows are built from WooCommerce's `woocommerce_wp_*` field helpers and core Dashicons, so the plugin ships no admin stylesheet), and handles saving on `woocommerce_process_product_meta` with a nonce check, capability check, and sanitization.
-3. Frontend (single product page): `WPFAQ_Frontend` registers `assets/js/frontend.js` + `assets/css/frontend.css` and enqueues them on product pages that have FAQs; `wpfaq_render_faq_accordion()` renders the accordion for both locations and enqueues the assets at render time, so a product rendered outside its own page (the `[product_page]` shortcode, a Single Product block) works too. `WPFAQ_Tabs` filters `woocommerce_product_tabs` to add the FAQ tab (when display location is "Product tab") and any custom tabs. When display location is "After product summary", `WPFAQ_Frontend` renders the accordion on `woocommerce_after_single_product_summary`.
+3. Frontend (single product page): `WPFAQ_Frontend` registers `assets/js/frontend.js` + `assets/css/frontend.css` and enqueues them on product pages that have FAQs; `wpfaq_render_faq_accordion()` renders the accordion for both locations and enqueues the assets at render time, so a product rendered outside its own page (the `[product_page]` shortcode, a Single Product block) works too. `WPFAQ_Tabs` filters `woocommerce_product_tabs` to add the FAQ tab (when display location is "Product tab") and any custom tabs. When display location is "After product summary", `WPFAQ_Frontend` renders the accordion on `woocommerce_after_single_product_summary`. `WPFAQ_Schema` prints schema.org `FAQPage` JSON-LD for the viewed product on `wp_footer` (once per request, not for password protected products), and the `wpfaq_faq_page_schema` filter can return an empty array to turn it off.
 
 Admin write flow:
 
@@ -32,6 +32,7 @@ Single product page
      if location == 'after_summary': WPFAQ_Frontend::render_after_summary() -> templates/faq-accordion.php
   -> WPFAQ_Tabs::add_tabs() also appends custom tabs -> templates/custom-tab.php
   -> frontend.js wires accordion buttons (aria-expanded, keyboard, panel show/hide)
+  -> wp_footer: WPFAQ_Schema::print_faq_page_schema() -> FAQPage JSON-LD (filter: wpfaq_faq_page_schema)
 ```
 
 ## Proposed folder / file tree
@@ -48,10 +49,11 @@ woo-product-faq/
   .distignore                      Files excluded from the built zip
 
   includes/
-    class-wpfaq-plugin.php         Singleton orchestrator; instantiates Admin, Frontend, Tabs; hooks init
+    class-wpfaq-plugin.php         Singleton orchestrator; instantiates Admin, Frontend, Tabs, Schema; hooks init
     class-wpfaq-admin.php          Product data tab/panel registration, render, sanitize + save
     class-wpfaq-frontend.php       Asset registration/enqueue for product pages with FAQs; after-summary render
     class-wpfaq-tabs.php           woocommerce_product_tabs filter (FAQ tab + custom tabs)
+    class-wpfaq-schema.php         FAQPage JSON-LD on single product pages (wp_footer)
     wpfaq-functions.php            Data helpers (wpfaq_get_faqs, wpfaq_get_display_location,
                                    wpfaq_get_custom_tabs) + wpfaq_get_template() loader
     wpfaq-meta.php                 register_post_meta() for the three keys: sanitizers, auth callback,
@@ -78,6 +80,13 @@ woo-product-faq/
     test-save-faqs.php             Sanitize/save + empty-row drop + capability tests
     test-get-faqs.php              Data helper tests
     test-tabs.php                  Tab registration tests
+    test-frontend.php              Accordion rendering and asset loading
+    test-schema.php                FAQPage JSON-LD output and escaping
+    test-meta-registration.php     register_post_meta() sanitizers, auth and REST schema
+    test-admin-panel.php           FAQ panel shown for every product type
+    test-feature-compatibility.php WooCommerce feature declarations (HPOS, blocks, product editor)
+    test-uninstall.php             Meta removal, including every site of a network
+    test-bootstrap.php             Plugin bootstrap and WooCommerce dependency checks
 
   docs/                            Architecture, design, testing, and design decisions
   README.md                        Root project doc
