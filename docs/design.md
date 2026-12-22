@@ -11,6 +11,7 @@ This plugin has two UI surfaces: the frontend FAQ accordion on the single produc
   - Header: an `<h3 class="wpfaq-accordion__heading">` wrapping a `<button type="button" class="wpfaq-accordion__trigger" aria-expanded="false" aria-controls="wpfaq-panel-<n>" id="wpfaq-trigger-<n>">`. The button contains the question text and a chevron indicator span (`aria-hidden="true"`).
   - Panel: a `<div class="wpfaq-accordion__panel" id="wpfaq-panel-<n>" role="region" aria-labelledby="wpfaq-trigger-<n>" hidden>` containing the answer.
 - One accordion item per FAQ, in stored order.
+- `<n>` is the product id and the item's position. When the same product's accordion renders more than once on a page, every accordion after the first adds its render count after the product id (`wpfaq-panel-12-2-0`), so no id repeats and each button controls its own panel.
 
 ### Visual states
 

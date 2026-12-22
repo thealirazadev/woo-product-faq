@@ -162,6 +162,8 @@ function wpfaq_enqueue_frontend_assets() {
  * @return bool Whether an accordion was rendered.
  */
 function wpfaq_render_faq_accordion( $product_id, $show_title ) {
+	static $wpfaq_rendered = array();
+
 	$wpfaq_faqs = wpfaq_get_faqs( $product_id );
 
 	if ( empty( $wpfaq_faqs ) ) {
@@ -170,12 +172,21 @@ function wpfaq_render_faq_accordion( $product_id, $show_title ) {
 
 	wpfaq_enqueue_frontend_assets();
 
+	// The same product can render more than once on a page (two [product_page] shortcodes, or a
+	// Single Product block on the product's own page). Element ids include the product id, so a
+	// second accordion would repeat them and its buttons would toggle the first one's panels.
+	// Count renders per product and give every accordion after the first its own id prefix.
+	$product_id = absint( $product_id );
+
+	$wpfaq_rendered[ $product_id ] = isset( $wpfaq_rendered[ $product_id ] ) ? $wpfaq_rendered[ $product_id ] + 1 : 0;
+
 	wpfaq_get_template(
 		'faq-accordion.php',
 		array(
 			'faqs'       => $wpfaq_faqs,
 			'show_title' => (bool) $show_title,
-			'product_id' => absint( $product_id ),
+			'product_id' => $product_id,
+			'instance'   => $wpfaq_rendered[ $product_id ],
 		)
 	);
 

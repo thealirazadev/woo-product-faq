@@ -183,6 +183,33 @@ class WPFAQ_Frontend_Test extends WC_Unit_Test_Case {
 	}
 
 	/**
+	 * Rendering the same product's accordion twice on one page keeps every element id unique,
+	 * so each button controls its own panel.
+	 *
+	 * @return void
+	 */
+	public function test_second_accordion_for_the_same_product_gets_unique_ids() {
+		$this->save_faq( 'after_summary' );
+
+		ob_start();
+		wpfaq_render_faq_accordion( $this->product_id, true );
+		wpfaq_render_faq_accordion( $this->product_id, true );
+		$html = ob_get_clean();
+
+		preg_match_all( '/\sid="([^"]+)"/', $html, $ids );
+		preg_match_all( '/aria-controls="([^"]+)"/', $html, $controls );
+
+		$this->assertCount( 4, $ids[1] );
+		$this->assertSame( $ids[1], array_unique( $ids[1] ) );
+		$this->assertCount( 2, array_unique( $controls[1] ) );
+		$this->assertStringContainsString( 'id="wpfaq-panel-' . $this->product_id . '-0"', $html );
+
+		foreach ( $controls[1] as $panel_id ) {
+			$this->assertStringContainsString( 'id="' . $panel_id . '"', $html );
+		}
+	}
+
+	/**
 	 * The shared renderer prints nothing and loads nothing for a product without FAQs.
 	 *
 	 * @return void

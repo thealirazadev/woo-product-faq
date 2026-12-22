@@ -8,7 +8,9 @@
  *
  * Expects $args: faqs (array of ['question' => string, 'answer' => string]),
  * show_title (bool, whether to print the "FAQ" heading), product_id (int,
- * used to build unique element ids).
+ * used to build unique element ids), instance (int, how many accordions for
+ * the same product were rendered before this one in the request; 0 for the
+ * first, which keeps the plain product-id prefix).
  *
  * @package Woo_Product_FAQ
  */
@@ -25,6 +27,8 @@ if ( empty( $wpfaq_faqs ) ) {
 
 $wpfaq_show_title = ! empty( $args['show_title'] );
 $wpfaq_product_id = isset( $args['product_id'] ) ? absint( $args['product_id'] ) : 0;
+$wpfaq_instance   = isset( $args['instance'] ) ? absint( $args['instance'] ) : 0;
+$wpfaq_id_prefix  = $wpfaq_instance > 0 ? $wpfaq_product_id . '-' . ( $wpfaq_instance + 1 ) : (string) $wpfaq_product_id;
 ?>
 <div class="wpfaq-accordion">
 	<?php if ( $wpfaq_show_title ) : ?>
@@ -32,8 +36,8 @@ $wpfaq_product_id = isset( $args['product_id'] ) ? absint( $args['product_id'] )
 	<?php endif; ?>
 	<?php foreach ( array_values( $wpfaq_faqs ) as $wpfaq_index => $wpfaq_faq ) : ?>
 		<?php
-		$wpfaq_trigger_id = 'wpfaq-trigger-' . $wpfaq_product_id . '-' . $wpfaq_index;
-		$wpfaq_panel_id   = 'wpfaq-panel-' . $wpfaq_product_id . '-' . $wpfaq_index;
+		$wpfaq_trigger_id = 'wpfaq-trigger-' . $wpfaq_id_prefix . '-' . $wpfaq_index;
+		$wpfaq_panel_id   = 'wpfaq-panel-' . $wpfaq_id_prefix . '-' . $wpfaq_index;
 		$wpfaq_question   = isset( $wpfaq_faq['question'] ) ? $wpfaq_faq['question'] : '';
 		$wpfaq_answer     = isset( $wpfaq_faq['answer'] ) ? $wpfaq_faq['answer'] : '';
 		?>
