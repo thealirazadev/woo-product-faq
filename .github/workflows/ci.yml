@@ -48,3 +48,6 @@ jobs:
 
       - name: Tests
         run: composer test
+
+      - name: Tests (multisite)
+        run: WP_MULTISITE=1 composer test -- --group ms-required
