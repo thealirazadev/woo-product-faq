@@ -66,7 +66,28 @@
 		} );
 	}
 
-	document.addEventListener( 'DOMContentLoaded', function () {
-		document.querySelectorAll( '.wpfaq-accordion' ).forEach( initAccordion );
-	} );
+	/**
+	 * Wires every accordion on the page that has not been wired yet.
+	 *
+	 * @return void
+	 */
+	function initAll() {
+		document.querySelectorAll( '.wpfaq-accordion' ).forEach( function ( accordion ) {
+			if ( accordion.hasAttribute( 'data-wpfaq-ready' ) ) {
+				return;
+			}
+
+			accordion.setAttribute( 'data-wpfaq-ready', '' );
+			initAccordion( accordion );
+		} );
+	}
+
+	// Script optimizers that defer or delay JavaScript can run this file after
+	// DOMContentLoaded has already fired, so only wait for it while the page is
+	// still loading.
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', initAll );
+	} else {
+		initAll();
+	}
 }() );
