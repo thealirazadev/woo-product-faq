@@ -180,7 +180,7 @@ final class WPFAQ_Admin {
 		<p class="wpfaq-empty-state" role="status"<?php echo empty( $wpfaq_faqs ) ? '' : ' hidden'; ?>>
 			<?php esc_html_e( 'No FAQs yet. Add your first question.', 'woo-product-faq' ); ?>
 		</p>
-		<div class="wpfaq-rows" data-wpfaq-rows="faq">
+		<div class="wpfaq-rows" data-wpfaq-rows="faq" data-wpfaq-max="<?php echo esc_attr( (string) self::MAX_ROWS ); ?>">
 			<?php
 			foreach ( array_values( $wpfaq_faqs ) as $wpfaq_index => $wpfaq_faq ) {
 				if ( ! is_array( $wpfaq_faq ) ) {
@@ -202,6 +202,12 @@ final class WPFAQ_Admin {
 			<button type="button" class="button wpfaq-add-row" data-wpfaq-action="add-faq">
 				<?php esc_html_e( 'Add FAQ', 'woo-product-faq' ); ?>
 			</button>
+		</p>
+		<p class="description wpfaq-limit-note" role="status" hidden>
+			<?php
+			/* translators: %d: maximum number of FAQs per product. */
+			echo esc_html( sprintf( __( 'No more FAQs can be added: a product holds at most %d.', 'woo-product-faq' ), self::MAX_ROWS ) );
+			?>
 		</p>
 		<script type="text/html" id="wpfaq-faq-row-template">
 			<?php wpfaq_get_template( 'admin-faq-row.php', array( 'index' => '__INDEX__' ) ); ?>
@@ -225,7 +231,7 @@ final class WPFAQ_Admin {
 		<p class="wpfaq-empty-state" role="status"<?php echo empty( $wpfaq_custom_tabs ) ? '' : ' hidden'; ?>>
 			<?php esc_html_e( 'No custom tabs yet. Add your first tab.', 'woo-product-faq' ); ?>
 		</p>
-		<div class="wpfaq-rows" data-wpfaq-rows="custom-tab">
+		<div class="wpfaq-rows" data-wpfaq-rows="custom-tab" data-wpfaq-max="<?php echo esc_attr( (string) self::MAX_ROWS ); ?>">
 			<?php
 			foreach ( array_values( $wpfaq_custom_tabs ) as $wpfaq_index => $wpfaq_tab ) {
 				if ( ! is_array( $wpfaq_tab ) ) {
@@ -247,6 +253,12 @@ final class WPFAQ_Admin {
 			<button type="button" class="button wpfaq-add-row" data-wpfaq-action="add-custom-tab">
 				<?php esc_html_e( 'Add custom tab', 'woo-product-faq' ); ?>
 			</button>
+		</p>
+		<p class="description wpfaq-limit-note" role="status" hidden>
+			<?php
+			/* translators: %d: maximum number of custom tabs per product. */
+			echo esc_html( sprintf( __( 'No more custom tabs can be added: a product holds at most %d.', 'woo-product-faq' ), self::MAX_ROWS ) );
+			?>
 		</p>
 		<script type="text/html" id="wpfaq-custom-tab-row-template">
 			<?php wpfaq_get_template( 'admin-custom-tab-row.php', array( 'index' => '__INDEX__' ) ); ?>

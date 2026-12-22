@@ -109,4 +109,26 @@ class WPFAQ_Admin_Panel_Test extends WC_Unit_Test_Case {
 		$this->assertStringContainsString( 'name="wpfaq_faqs_nonce"', $html );
 		$this->assertStringContainsString( 'Does it ship abroad?', $html );
 	}
+
+	/**
+	 * Both repeaters tell the editor script the row limit the save handler enforces, and carry
+	 * the note it shows once that limit is reached, so rows are never dropped without warning.
+	 *
+	 * @return void
+	 */
+	public function test_repeaters_expose_the_row_limit() {
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Limit product' );
+		$product_id = $product->save();
+
+		$GLOBALS['post'] = get_post( $product_id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the panel reads the global post like the product editor does.
+
+		ob_start();
+		$this->admin->render_product_data_panel();
+		$html = ob_get_clean();
+
+		$this->assertSame( 2, substr_count( $html, 'data-wpfaq-max="' . WPFAQ_MAX_ROWS . '"' ) );
+		$this->assertSame( 2, substr_count( $html, 'class="description wpfaq-limit-note" role="status" hidden' ) );
+		$this->assertStringContainsString( 'a product holds at most ' . WPFAQ_MAX_ROWS . '.', $html );
+	}
 }

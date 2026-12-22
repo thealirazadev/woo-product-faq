@@ -88,11 +88,21 @@
 			reindexRow( $( this ), config.fieldPrefix, index );
 		} );
 
-		var $emptyState = $list.closest( '.wpfaq-rows-group' ).find( config.emptyState );
+		var $group = $list.closest( '.wpfaq-rows-group' );
+		var $emptyState = $group.find( config.emptyState );
+		var count = $list.children( config.row ).length;
 
 		if ( $emptyState.length ) {
-			$emptyState.prop( 'hidden', $list.children( config.row ).length > 0 );
+			$emptyState.prop( 'hidden', count > 0 );
 		}
+
+		// The server keeps at most data-wpfaq-max rows and drops the rest on
+		// save, so stop adding at the limit instead of losing rows silently.
+		var max = parseInt( $list.attr( 'data-wpfaq-max' ), 10 );
+		var atLimit = max > 0 && count >= max;
+
+		$group.find( config.addButton ).prop( 'disabled', atLimit );
+		$group.find( '.wpfaq-limit-note' ).prop( 'hidden', ! atLimit );
 	}
 
 	/**
@@ -112,6 +122,12 @@
 
 		$( document ).on( 'click', config.addButton, function ( event ) {
 			event.preventDefault();
+
+			var max = parseInt( $list.attr( 'data-wpfaq-max' ), 10 );
+
+			if ( max > 0 && $list.children( config.row ).length >= max ) {
+				return;
+			}
 
 			var templateHtml = $( config.template ).html();
 

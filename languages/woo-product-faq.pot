@@ -36,36 +36,48 @@ msgstr ""
 msgid "FAQ"
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:142
+#: includes/class-wpfaq-admin.php:145
 msgid "Display location"
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:145
+#: includes/class-wpfaq-admin.php:148
 msgid "Product tab"
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:146
+#: includes/class-wpfaq-admin.php:149
 msgid "After product summary"
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:157
+#: includes/class-wpfaq-admin.php:160
 msgid "Custom tabs"
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:178
+#: includes/class-wpfaq-admin.php:181
 msgid "No FAQs yet. Add your first question."
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:200
+#: includes/class-wpfaq-admin.php:203
 msgid "Add FAQ"
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:223
+#: includes/class-wpfaq-admin.php:232
 msgid "No custom tabs yet. Add your first tab."
 msgstr ""
 
-#: includes/class-wpfaq-admin.php:245
+#: includes/class-wpfaq-admin.php:254
 msgid "Add custom tab"
+msgstr ""
+
+#. translators: %d: maximum number of FAQs per product.
+#: includes/class-wpfaq-admin.php:209
+#, php-format
+msgid "No more FAQs can be added: a product holds at most %d."
+msgstr ""
+
+#. translators: %d: maximum number of custom tabs per product.
+#: includes/class-wpfaq-admin.php:260
+#, php-format
+msgid "No more custom tabs can be added: a product holds at most %d."
 msgstr ""
 
 #: includes/wpfaq-meta.php:41
