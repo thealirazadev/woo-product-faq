@@ -68,6 +68,7 @@ First-time test-suite setup (once per environment): `bin/install-wp-tests.sh wor
 2. `composer lint` (PHPCS against `phpcs.xml.dist`)
 3. `bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest true` (installs the WordPress test library and WooCommerce)
 4. `composer test` (PHPUnit)
+5. `WP_MULTISITE=1 composer test -- --group ms-required` (the network uninstall tests)
 
 ## Definition of "done" gate
 
